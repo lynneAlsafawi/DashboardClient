@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FUNTOM-AR Patient Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(255, 145, 77, 0.26), transparent 32%),
+        linear-gradient(135deg, #111827 0%, #1f2937 48%, #3b1d0b 100%);
+      color: #f9fafb;
+      padding: 24px;
+    }
+
+    .dashboard {
+      max-width: 1440px;
+      margin: auto;
+    }
+
+    .top-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(18px);
+      border-radius: 28px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+      margin-bottom: 24px;
+    }
+
+    .hello h1 {
+      font-size: clamp(2rem, 4vw, 4rem);
+      margin-bottom: 10px;
+      letter-spacing: -1px;
+    }
+
+    .hello p {
+      color: #d1d5db;
+      max-width: 680px;
+      line-height: 1.65;
+      font-size: 1rem;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .info-box {
+      background: rgba(255, 255, 255, 0.11);
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .info-box span {
+      color: #fbbf24;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .info-box strong {
+      font-size: 0.98rem;
+      word-break: break-word;
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.45fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 18px 55px rgba(0, 0, 0, 0.25);
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      color: #111827;
+      background: #fbbf24;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: rgba(17, 24, 39, 0.62);
+      border-radius: 20px;
+      padding: 18px;
+      min-height: 116px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stat-card small {
+      color: #d1d5db;
+      font-size: 0.78rem;
+    }
+
+    .stat-card h2 {
+      font-size: 2.2rem;
+      margin-top: 8px;
+      color: #fff7ed;
+    }
+
+    .stat-card p {
+      color: #9ca3af;
+      font-size: 0.78rem;
+      margin-top: 6px;
+    }
+
+    .pain-form {
+      margin-top: 18px;
+      background: rgba(251, 191, 36, 0.11);
+      border: 1px solid rgba(251, 191, 36, 0.24);
+      border-radius: 22px;
+      padding: 18px;
+    }
+
+    .pain-form label {
+      display: block;
+      margin-bottom: 10px;
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #f97316;
+    }
+
+    .pain-value {
+      min-width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: #f97316;
+      font-weight: 900;
+    }
+
+    .save-btn {
+      border: none;
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f97316, #facc15);
+      color: #111827;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .save-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .chart-card {
+      background: rgba(17, 24, 39, 0.58);
+      border-radius: 24px;
+      padding: 18px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .chart-card h3 {
+      margin-bottom: 10px;
+      font-size: 1rem;
+      color: #fff7ed;
+    }
+
+    canvas {
+      width: 100% !important;
+      max-height: 260px;
+    }
+
+    .quote-card {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.85), rgba(251, 191, 36, 0.88));
+      color: #111827;
+      border-radius: 24px;
+      padding: 22px;
+      margin-bottom: 18px;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 18px 35px rgba(249, 115, 22, 0.22);
+    }
+
+    .quote-card h2 {
+      font-size: 1.55rem;
+      line-height: 1.25;
+    }
+
+    .quote-card p {
+      margin-top: 18px;
+      font-weight: 700;
+    }
+
+    .notes {
+      background: rgba(17, 24, 39, 0.6);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .notes h3 {
+      margin-bottom: 12px;
+    }
+
+    .notes ul {
+      padding-left: 20px;
+      color: #d1d5db;
+      line-height: 1.7;
+      font-size: 0.94rem;
+    }
+
+    .recordings {
+      position: relative;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      padding: 22px;
+      cursor: pointer;
+      transition: transform 0.25s ease, background 0.25s ease;
+      overflow: hidden;
+    }
+
+    .recordings:hover {
+      transform: translateY(-5px) scale(1.01);
+      background: rgba(251, 191, 36, 0.18);
+    }
+
+    .recordings .icon {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      background: #ef4444;
+      border-radius: 18px;
+      margin-bottom: 14px;
+      font-size: 1.7rem;
+    }
+
+    .recordings h3 {
+      margin-bottom: 8px;
+    }
+
+    .recordings p {
+      color: #d1d5db;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .hover-text {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: 0.25s ease;
+      background: #fbbf24;
+      color: #111827;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .recordings:hover .hover-text {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .saved-message {
+      margin-top: 10px;
+      color: #bbf7d0;
+      font-size: 0.88rem;
+      min-height: 20px;
+    }
+
+    @media (max-width: 1150px) {
+      .top-card,
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 14px;
+      }
+
+      .top-card,
+      .panel {
+        border-radius: 22px;
+        padding: 18px;
+      }
+
+      .info-grid,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="dashboard">
+    <section class="top-card">
+      <div class="hello">
+        <h1 id="welcomeTitle">Hello Adam 👋</h1>
+        <p>
+          Welcome back to your FUNTOM-AR rehabilitation dashboard. Track your basketball sessions,
+          monitor your phantom pain level, and review your progress with your therapist.
+        </p>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <span>Patient Email</span>
+          <strong id="patientEmail"></strong>
+        </div>
+        <div class="info-box">
+          <span>Therapist</span>
+          <strong id="therapistName"></strong>
+        </div>
+        <div class="info-box">
+          <span>Therapist Email</span>
+          <strong id="therapistEmail"></strong>
+        </div>
+        <div class="info-box">
+          <span>Amputated Side</span>
+          <strong id="amputatedSide"></strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="main-layout">
+      <aside class="panel">
+        <div class="section-title">
+          <h2>Total Progress</h2>
+          <span class="tag">Live</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <small>Total Score</small>
+            <h2 id="totalScore">0</h2>
+            <p>All scored baskets</p>
+          </div>
+          <div class="stat-card">
+            <small>Total Time</small>
+            <h2 id="totalTime">0</h2>
+            <p>Minutes played</p>
+          </div>
+          <div class="stat-card">
+            <small>Sessions</small>
+            <h2 id="sessionsCount">0</h2>
+            <p>Completed trainings</p>
+          </div>
+          <div class="stat-card">
+            <small>Progress Rate</small>
+            <h2 id="progressRate">0%</h2>
+            <p>Based on score improvement</p>
+          </div>
+        </div>
+
+        <div class="pain-form">
+          <label for="painRange">Insert phantom pain level today</label>
+          <div class="range-row">
+            <input id="painRange" type="range" min="1" max="10" value="5" />
+            <div class="pain-value" id="painValue">5</div>
+          </div>
+          <button class="save-btn" id="savePainBtn">Save Pain Level</button>
+          <div class="saved-message" id="savedMessage"></div>
+        </div>
+      </aside>
+
+      <section class="panel">
+        <div class="section-title">
+          <h2>Performance Analytics</h2>
+          <span class="tag">FUNTOM-AR</span>
+        </div>
+
+        <div class="chart-card">
+          <h3>Session Score Development</h3>
+          <canvas id="scoreChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+          <h3>Phantom Pain Level Over Sessions</h3>
+          <canvas id="painChart"></canvas>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="quote-card">
+          <h2>Every shot is proof that your body is learning again.</h2>
+          <p>You can do it, Adam! 🏀</p>
+        </div>
+
+        <div class="notes">
+          <h3>Therapist Notes</h3>
+          <ul id="therapistNotes"></ul>
+        </div>
+
+        <div class="recordings" onclick="alert('Video recorded sessions page can be linked here later.')">
+          <div class="icon">▶</div>
+          <h3>Video Recorded Sessions</h3>
+          <p>Review session recordings with your therapist to study posture, effort, and shooting consistency.</p>
+          <span class="hover-text">Open videos</span>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const database = {
+      patient: {
+        name: "Adam",
+        email: "adam.patient@email.com",
+        amputatedSide: "Right arm",
+        therapist: {
+          name: "Dr. Maya Haddad",
+          email: "maya.haddad@clinic.com"
+        }
+      },
+      sessions: [
+        { date: "2026-04-01", score: 5, timePlayed: 8, phantomPain: 8 },
+        { date: "2026-04-05", score: 7, timePlayed: 10, phantomPain: 7 },
+        { date: "2026-04-09", score: 8, timePlayed: 12, phantomPain: 7 },
+        { date: "2026-04-14", score: 10, timePlayed: 13, phantomPain: 6 },
+        { date: "2026-04-18", score: 12, timePlayed: 15, phantomPain: 5 },
+        { date: "2026-04-23", score: 14, timePlayed: 17, phantomPain: 4 }
+      ],
+      therapistNotes: [
+        "Patient shows better control during virtual shooting motion.",
+        "Encourage slow warm-up before each session.",
+        "Monitor phantom pain before and after gameplay.",
+        "Next target: improve consistency, not only maximum score."
+      ]
+    };
+
+    const welcomeTitle = document.getElementById("welcomeTitle");
+    const patientEmail = document.getElementById("patientEmail");
+    const therapistName = document.getElementById("therapistName");
+    const therapistEmail = document.getElementById("therapistEmail");
+    const amputatedSide = document.getElementById("amputatedSide");
+    const totalScore = document.getElementById("totalScore");
+    const totalTime = document.getElementById("totalTime");
+    const sessionsCount = document.getElementById("sessionsCount");
+    const progressRate = document.getElementById("progressRate");
+    const therapistNotes = document.getElementById("therapistNotes");
+    const painRange = document.getElementById("painRange");
+    const painValue = document.getElementById("painValue");
+    const savePainBtn = document.getElementById("savePainBtn");
+    const savedMessage = document.getElementById("savedMessage");
+
+    let scoreChart;
+    let painChart;
+
+    function calculateProgressRate(sessions) {
+      if (sessions.length < 2) return 0;
+      const firstScore = sessions[0].score;
+      const lastScore = sessions[sessions.length - 1].score;
+      return Math.round(((lastScore - firstScore) / Math.max(firstScore, 1)) * 100);
+    }
+
+    function renderPatientInfo() {
+      welcomeTitle.textContent = `Hello ${database.patient.name} 👋`;
+      patientEmail.textContent = database.patient.email;
+      therapistName.textContent = database.patient.therapist.name;
+      therapistEmail.textContent = database.patient.therapist.email;
+      amputatedSide.textContent = database.patient.amputatedSide;
+    }
+
+    function renderStats() {
+      const sessions = database.sessions;
+      const scoreSum = sessions.reduce((sum, session) => sum + session.score, 0);
+      const timeSum = sessions.reduce((sum, session) => sum + session.timePlayed, 0);
+
+      totalScore.textContent = scoreSum;
+      totalTime.textContent = timeSum;
+      sessionsCount.textContent = sessions.length;
+      progressRate.textContent = `${calculateProgressRate(sessions)}%`;
+    }
+
+    function renderNotes() {
+      therapistNotes.innerHTML = database.therapistNotes
+        .map(note => `<li>${note}</li>`)
+        .join("");
+    }
+
+    function createCharts() {
+      const labels = database.sessions.map(session => session.date);
+      const scores = database.sessions.map(session => session.score);
+      const painLevels = database.sessions.map(session => session.phantomPain);
+
+      if (scoreChart) scoreChart.destroy();
+      if (painChart) painChart.destroy();
+
+      scoreChart = new Chart(document.getElementById("scoreChart"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Score",
+            data: scores,
+            borderColor: "#fbbf24",
+            backgroundColor: "rgba(251, 191, 36, 0.18)",
+            borderWidth: 4,
+            tension: 0.42,
+            fill: true,
+            pointRadius: 6,
+            pointHoverRadius: 9,
+            pointBackgroundColor: "#f97316"
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { labels: { color: "#f9fafb" } }
+          },
+          scales: {
+            x: { ticks: { color: "#d1d5db" }, grid: { color: "rgba(255,255,255,0.08)" } },
+            y: { ticks: { color: "#d1d5db" }, grid: { color: "rgba(255,255,255,0.08)" }, beginAtZero: true }
+          }
+        }
+      });
+
+      painChart = new Chart(document.getElementById("painChart"), {
+        type: "bar",
+        data: {
+            labels,
+            datasets: [{
+            label: "Phantom Pain Level",
+            data: painLevels,
+            backgroundColor: "rgba(248, 113, 113, 0.78)",
+            borderColor: "#fecaca",
+            borderWidth: 1,
+            borderRadius: 12
+            }]
+        },
+        options: {
+            responsive: true,
+
+            onClick: function(event, elements) {
+            if (elements.length === 0) return;
+
+            const index = elements[0].index;
+            const selectedSession = database.sessions[index];
+
+            const confirmDelete = confirm(
+                `Delete this phantom pain record?\n\nDate: ${selectedSession.date}\nPain Level: ${selectedSession.phantomPain}/10`
+            );
+
+            if (confirmDelete) {
+                database.sessions.splice(index, 1);
+
+                localStorage.setItem(
+                "funtomPainSessions",
+                JSON.stringify(database.sessions)
+                );
+
+                savedMessage.textContent =
+                `Deleted pain record from ${selectedSession.date}.`;
+
+                renderStats();
+                createCharts();
+            }
+            },
+
+            plugins: {
+            legend: { labels: { color: "#f9fafb" } },
+            tooltip: {
+                callbacks: {
+                label: function(context) {
+                    const session = database.sessions[context.dataIndex];
+                    return `Pain Level: ${session.phantomPain}/10 | Date: ${session.date}`;
+                },
+                afterLabel: function() {
+                    return "Click this bar to delete this record";
+                }
+                }
+            }
+            },
+
+            scales: {
+            x: {
+                ticks: { color: "#d1d5db" },
+                grid: { color: "rgba(255,255,255,0.08)" }
+            },
+            y: {
+                min: 0,
+                max: 10,
+                ticks: { color: "#d1d5db", stepSize: 1 },
+                grid: { color: "rgba(255,255,255,0.08)" }
+            }
+            }
+        }
+        });
+    }
+
+    function savePainLevel() {
+      const today = new Date().toISOString().slice(0, 10);
+      const latestSession = database.sessions[database.sessions.length - 1];
+
+      database.sessions.push({
+        date: today,
+        score: latestSession.score,
+        timePlayed: 0,
+        phantomPain: Number(painRange.value)
+      });
+
+      localStorage.setItem("funtomPainSessions", JSON.stringify(database.sessions));
+      savedMessage.textContent = "Saved. Your phantom pain level was added to the graph.";
+
+      renderStats();
+      createCharts();
+    }
+
+    function loadSavedPainData() {
+      const saved = localStorage.getItem("funtomPainSessions");
+      if (saved) {
+        database.sessions = JSON.parse(saved);
+      }
+    }
+
+    painRange.addEventListener("input", () => {
+      painValue.textContent = painRange.value;
+    });
+
+    savePainBtn.addEventListener("click", savePainLevel);
+
+    loadSavedPainData();
+    renderPatientInfo();
+    renderStats();
+    renderNotes();
+    createCharts();
+  </script>
+</body>
+</html>
